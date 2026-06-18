@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TELC B2 Sprachbausteine Trainer</title>
+    <style>
+        :root {
+            --primary-dark: #0f2d59;
+            --primary-blue: #1d4ed8;
+            --light-blue: #eff6ff;
+            --accent-blue: #3b82f6;
+            --success: #10b981;
+            --error: #ef4444;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --bg-card: #ffffff;
+            --border: #d1d5db;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-blue));
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .credit-box {
+            background: rgba(255, 255, 255, 0.1);
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-top: 10px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .credit-box p {
+            margin: 3px 0;
+            font-size: 0.95rem;
+        }
+
+        .credit-box .author {
+            font-weight: bold;
+            color: #60a5fa;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background-color: #e5e7eb;
+            border: none;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-dark);
+            color: white;
+            box-shadow: 0 4px 10px rgba(15, 45, 89, 0.3);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .meta-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--light-blue);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .info-tag {
+            background-color: var(--light-blue);
+            color: var(--primary-blue);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .timer-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--primary-dark);
+            cursor: pointer;
+            background: #ffe4e6;
+            color: #be123c;
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        .timer-box.disabled {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+
+        .text-container {
+            font-size: 1.2rem;
+            line-height: 2.2;
+            text-align: justify;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+
+        .gap-trigger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 50px;
+            height: 32px;
+            padding: 0 10px;
+            margin: 0 5px;
+            background-color: var(--light-blue);
+            border: 2px dashed var(--accent-blue);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--primary-blue);
+            vertical-align: middle;
+            transition: all 0.2s ease;
+        }
+
+        .gap-trigger.selected {
+            border-style: solid;
+            background-color: white;
+        }
+
+        .gap-trigger.correct {
+            background-color: #d1fae5 !important;
+            border-color: var(--success) !important;
+            color: #065f46 !important;
+        }
+
+        .gap-trigger.incorrect {
+            background-color: #fee2e2 !important;
+            border-color: var(--error) !important;
+            color: #991b1b !important;
+        }
+
+        .gap-num {
+            font-size: 0.75rem;
+            background: var(--accent-blue);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 5px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .option-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .option-card:hover {
+            border-color: var(--accent-blue);
+            background-color: var(--light-blue);
+            transform: translateY(-2px);
+        }
+
+        .option-card.assigned {
+            opacity: 0.4;
+            background-color: #e5e7eb;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button.btn {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background-color: var(--primary-blue); color: white; }
+        .btn-primary:hover { background-color: #1e40af; }
+        .btn-secondary { background-color: #4b5563; color: white; }
+        .btn-secondary:hover { background-color: #374151; }
+        .btn-success { background-color: var(--success); color: white; }
+        .btn-success:hover { background-color: #059669; }
+        .btn-outline { background-color: transparent; border: 2px solid var(--border); color: var(--text-muted); }
+        .btn-outline:hover { background-color: #e5e7eb; }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .explanations-section {
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .explanations-section h3 {
+            margin-bottom: 15px;
+            color: var(--primary-dark);
+        }
+
+        .exp-item {
+            background: #f9fafb;
+            border-left: 4px solid var(--accent-blue);
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+        }
+
+        .exp-item.wrong-item {
+            border-left-color: var(--error);
+        }
+
+        /* Stats & Badges Screen */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: var(--light-blue);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #dbeafe;
+        }
+
+        .stat-card h4 { font-size: 2.5rem; color: var(--primary-dark); margin-bottom: 5px; }
+        .stat-card p { color: var(--text-muted); font-size: 0.95rem; }
+
+        .badges-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #f3f4f6;
+            border: 2px solid #e5e7eb;
+            padding: 10px 16px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            color: #9ca3af;
+            transition: all 0.3s ease;
+        }
+
+        .badge.unlocked {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #92400e;
+            transform: scale(1.05);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        /* Active Gap Selector Overlay */
+        .active-highlight {
+            outline: 3px solid var(--accent-blue) !important;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media(max-width: 768px) {
+            header h1 { font-size: 1.6rem; }
+            .nav-tabs { flex-direction: column; }
+            .action-bar { flex-direction: column; align-items: stretch; }
+            .btn-group { flex-direction: column; }
+            .text-container { font-size: 1.1rem; line-height: 2; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>TELC B2 Sprachbausteine Trainer</h1>
+        <div class="credit-box">
+            <p>Created by <span class="author">RAFIKUL ISLAM</span></p>
+            <p>Follow @rafikulislam96 for more German learning content</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchSection(1)">Teil 1: Multiple Choice (15 Optionen)</button>
+            <button class="tab-btn" onclick="switchSection(2)">Teil 2: Freie Zuordnung (10 Optionen)</button>
+        </div>
+
+        <div class="card">
+            <div class="meta-bar">
+                <span class="info-tag" id="exercise-title">Teil 1 - Übung 1/5</span>
+                <span class="info-tag" id="exercise-topic">Thema: Arbeit & Karriere</span>
+                <div class="timer-box" id="timer-display" onclick="toggleTimer()">
+                    ⏱️ <span id="timer-text">15:00</span>
+                </div>
+            </div>
+
+            <div class="text-container" id="text-workspace">
+                </div>
+
+            <h3 style="margin-bottom: 10px; color: var(--primary-dark);" id="pool-headline">Verfügbare Bausteine:</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;" id="pool-instruction">
+                Klicken Sie zuerst auf eine Lücke im Text und wählen Sie anschließend das passende Wort hier unten aus.
+            </p>
+            <div class="options-grid" id="options-workspace">
+                </div>
+
+            <div class="result-box" id="result-banner"></div>
+
+            <div class="action-bar">
+                <div class="btn-group">
+                    <button class="btn btn-outline" id="btn-prev" onclick="changeExercise(-1)">⏮️ Zurück</button>
+                    <button class="btn btn-outline" id="btn-next" onclick="changeExercise(1)">Weiter ⏭️</button>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" id="btn-reset" onclick="resetCurrentExercise()">🔄 Reset</button>
+                    <button class="btn btn-success" id="btn-check" onclick="checkAnswers()">Auswerten ✔️</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card explanations-section" id="explanations-box">
+            <h3>💡 Grammatische Erläuterungen und Lösungen:</h3>
+            <div id="explanations-list"></div>
+        </div>
+
+        <div class="card">
+            <h3>📊 Ihre Gesamtstatistik</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4 id="stat-processed">0/10</h4>
+                    <p>Gelöste Texte</p>
+                </div>
+                <div class="stat-card">
+                    <h4 id="stat-score">0%</h4>
+                    <p>Durchschnittliche Quote</p>
+                </div>
+                <div class="stat-card">
+                    <h4 id="stat-grade">-</h4>
+                    <p>Leistungsniveau</p>
+                </div>
+            </div>
+
+            <div class="badges-container">
+                <div class="badge" id="badge-pro">🏅 Sprachbausteine Profi</div>
+                <div class="badge" id="badge-expert">🧠 B2 Experte</div>
+                <div class="badge" id="badge-fast">⚡ Fast Learner</div>
+                <div class="badge" id="badge-perfect">🎯 Perfektes Ergebnis</div>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="resetAllData()">Gesamten Fortschritt zurücksetzen</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // High-Quality Realistic Authentic TELC B2 Examination Dataset
+        const database = {
+            teil1: [
+                {
+                    topic: "Arbeit: Der Wandel der modernen Arbeitswelt",
+                    text: "Die fortschreitende Digitalisierung hat den Arbeitsmarkt in den letzten Jahren fundamental verändert. Viele Unternehmen stehen heute vor der Herausforderung, Arbeitsplätze flexibler zu gestalten. [0] bedeutet nicht nur die Einführung des Homeoffice, sondern verlangt auch ein grundlegendes Umdenken der Führungskräfte. Beschäftigte fordern immer häufiger eine bessere Work-Life-Balance, [1] sie bereit sind, Überstunden zu leisten. Arbeitgeber müssen darauf reagieren, [2] sie qualifizierte Fachkräfte langfristig an sich binden wollen. Dabei spielt die kontinuierliche Weiterbildung eine entscheidende Rolle. Wer sich nicht regelmäßig fortbildet, läuft Gefahr, den Anschluss zu verpassen. Ein weiterer wichtiger Faktor ist das betriebliche Gesundheitsmanagement, [3] viele Firmen mittlerweile systematisch investieren. Auf diese Weise lässt sich der krankheitsbedingte Ausfall von Mitarbeitern [4] reduzieren. Allerdings klagen viele Arbeitnehmer darüber, [5] die Grenze zwischen Arbeitszeit und Freizeit zunehmend verschwimmt. Durch die ständige Erreichbarkeit per Smartphone fühlen sich viele gestresst. Experten raten daher [6], klare Ruhezeiten zu definieren und diese auch konsequent einzuhalten. Letztendlich hängt der Erfolg eines Unternehmens davon ab, [7] motiviert die Belegschaft ist. Nur wer sich wertgeschätzt fühlt, bringt volle Leistung. Zusammenfassend lässt sich sagen, dass der Wandel [8] Risiken auch enorme Chancen bietet. Man muss sie nur zu nutzen [9].",
+                    options: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O"],
+                    mapping: {
+                        0: "L", 1: "A", 2: "F", 3: "K", 4: "C", 5: "E", 6: "O", 7: "H", 8: "J", 9: "M"
+                    },
+                    words: {
+                        "A": "obwohl", "B": "deshalb", "C": "erheblich", "D": "darüber", 
+                        "E": "dass", "F": "wenn", "G": "trotzdem", "H": "wie", 
+                        "I": "aus", "J": "neben", "K": "in", "L": "Dies", 
+                        "M": "wissen", "N": "sondern", "O": "dazu"
+                    },
+                    explanations: {
+                        0: "Dies: Demonstrativpronomen als Subjekt des Satzes verweist auf die zuvor genannte Flexibilisierung.",
+                        1: "obwohl: Konzessionskonjunktion, leitet einen Nebensatz ein, der einen Widerspruch ausdrückt.",
+                        2: "wenn: Konditionalkonjunktion, drückt die Bedingung für die Notwendigkeit des Handelns aus.",
+                        3: "in: Präposition mit Akkusativ gefordert durch das Verb 'investieren in'.",
+                        4: "erheblich: Adverb im Sinne von 'signifikant' oder 'stark' zur Modifikation des Verbs.",
+                        5: "dass: Konjunktion zur Einleitung eines Objektsatzes nach Verben der Äußerung/Klage.",
+                        6: "dazu: Korrelat/Präpositionaladverb, verweist auf den nachfolgenden Infinitiv mit 'zu' (raten zu + Dat).",
+                        7: "wie: Interrogativadverb zur Einleitung eines indirekten Fragesatzes, der den Grad beschreibt.",
+                        8: "neben: Präposition mit dem Dativ, drückt Gleichzeitigkeit/Reihung aus ('neben den Risiken').",
+                        9: "wissen: Teil des Modalitätsgefüges 'etwas zu tun wissen' im Sinne von 'fähig sein'."
+                    }
+                },
+                {
+                    topic: "Digitalisierung: Künstliche Intelligenz im Alltag",
+                    text: "Künstliche Intelligenz (KI) ist längst kein reines Zukunftsszenario mehr, [0] sie prägt bereits unseren Alltag maßgeblich. Ob bei der automatischen Gesichtserkennung oder bei personalisierten Kaufempfehlungen im Internet – überall begegnen uns Algorithmen. Die Entwicklung schreitet so rasant voran, dass selbst Experten [1] überrascht sind. Viele Menschen blicken dieser Technologie jedoch mit gemischten Gefühlen [2]. Einerseits erhofft man sich große Fortschritte in der Medizin, da KI-Systeme Krankheiten präziser diagnostizieren können als Menschen. Andererseits wächst die Sorge [3] den Verlust von Arbeitsplätzen durch Automatisierung. Es ist unbestritten, dass sich bestimmte Berufsbilder grundlegend verändern [4]. Umso wichtiger ist es, ethische Richtlinien für den Einsatz von KI zu etablieren. Die Politik ist hierbei gefordert, einen rechtlichen Rahmen zu [5], der Missbrauch verhindert. Zudem muss gewährleistet sein, dass sensible Daten stets [6] unbefugtem Zugriff geschützt sind. Vertrauen ist die Grundvoraussetzung für die gesellschaftliche Akzeptanz. Schulen und Universitäten müssen ihre Lehrpläne anpassen, [7] die junge Generation auf diese neue Realität vorzubereiten. Es reicht nicht mehr aus, traditionelle Inhalte zu vermitteln. Es kommt vielmehr [8] an, digitale Kompetenzen und kritisches Denken zu fördern. Nur so können wir den digitalen Wandel selbstbestimmt [9].",
+                    options: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O"],
+                    mapping: {
+                        0: "N", 1: "B", 2: "G", 3: "F", 4: "L", 5: "I", 6: "D", 7: "M", 8: "A", 9: "K"
+                    },
+                    words: {
+                        "A": "darauf", "B": "darüber", "C": "dafür", "D": "vor",
+                        "E": "nach", "F": "um", "G": "entgegen", "H": "seitdem",
+                        "I": "schaffen", "J": "erledigen", "K": "mitgestalten", "L": "werden",
+                        "M": "um", "N": "sondern", "O": "weil"
+                    },
+                    explanations: {
+                        0: "sondern: Korrekturkonjunktion nach einer Negation ('kein... mehr, sondern...').",
+                        1: "darüber: Pronominaladverb, bezieht sich auf den vorherigen Sachverhalt (überrascht sein über + Akk).",
+                        2: "entgegen: Feste Wendung: 'einer Sache mit gemischten Gefühlen entgegensehen'.",
+                        3: "um: Feste Nomen-Präposition-Verbindung: 'die Sorge um etwas'.",
+                        4: "werden: Hilfsverb zur Bildung des Futurs I im Nebensatz am Satzende.",
+                        5: "schaffen: Infinitiv, gehört zum erweiterten Infinitiv mit zu: 'einen Rahmen zu schaffen'.",
+                        6: "vor: Präposition gefordert durch 'geschützt sein vor' + Dativ.",
+                        7: "um: Finalkonjunktion, leitet die Infinitivkonstruktion 'um... zu' ein.",
+                        8: "darauf: Pronominaladverb gefordert durch das feste Verbgefüge 'es kommt an auf + Akk'.",
+                        9: "mitgestalten: Vollverb im Infinitiv am Satzende nach dem Modalverb 'können'."
+                    }
+                },
+                {
+                    topic: "Gesundheit: Ernährung und Wohlbefinden",
+                    text: "In unserer heutigen Leistungsgesellschaft gewinnt eine gesunde Lebensweise immer mehr an Bedeutung. Eine ausgewogene Ernährung bildet das Fundament, [0] Körper und Geist leistungsfähig zu halten. Immer mehr Menschen verzichten bewusst auf stark verarbeitete Lebensmittel, [1] sie stattdessen frische, regionale Produkte bevorzugen. Wissenschaftliche Studien haben längst bewiesen, [2] ein hoher Konsum von Zucker und Transfetten chronische Krankheiten begünstigen kann. Trotz dieses Wissens fällt es vielen im stressigen Alltag schwer, [3] Gewohnheiten dauerhaft zu ändern. Der Griff zum schnellen Fast Food erfolgt oft unüberlegt. Krankenkassen versuchen daher, durch gezielte Aufklärungskampagnen ein Bewusstsein [4] gesunde Ernährung zu schaffen. Dabei sollte man nicht dogmatisch vorgehen, [5] Schritt für Schritt kleine Veränderungen etablieren. Neben der Ernährung spielt auch die Bewegung eine essenzielle Rolle. Wer täglich mindestens 30 Minuten spazieren geht, leistet einen wichtigen Beitrag [6] eigenen Gesundheitsvorsorge. Auch ausreichender Schlaf darf keinesfalls vernachlässigt [7]. Im Schlaf regeneriert sich der Organismus und verarbeitet Erlebtes. Wer dauerhaft zu wenig schläft, riskiert ernsthafte gesundheitliche [8]. Letztendlich muss jeder selbst die Verantwortung für seinen Körper [9], um bis ins hohe Alter fit und vital zu bleiben.",
+                    options: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O"],
+                    mapping: {
+                        0: "C", 1: "H", 2: "A", 3: "L", 4: "F", 5: "N", 6: "K", 7: "I", 8: "E", 9: "O"
+                    },
+                    words: {
+                        "A": "dass", "B": "damit", "C": "um", "D": "weil",
+                        "E": "Folgen", "F": "für", "G": "zu", "H": "indem",
+                        "I": "werden", "J": "sein", "K": "zur", "L": "ihre",
+                        "M": "seine", "N": "sondern", "O": "übernehmen"
+                    },
+                    explanations: {
+                        0: "um: Finaler Infinitivsatz ('um... zu halten'), drückt das Ziel/Zweck aus.",
+                        1: "indem: Modalitätskonjunktion, beschreibt das Instrument oder die Art und Weise.",
+                        2: "dass: Einleitung eines Objektsatzes nach Verben des Beweisens/Wissens.",
+                        3: "ihre: Possessivpronomen im Akkusativ Plural, bezieht sich auf 'vielen Menschen'.",
+                        4: "für: Präposition gefordert vom Nomen 'Bewusstsein für etwas'.",
+                        5: "sondern: Adversative Konjunktion nach einer Verneinung ('nicht... sondern...').",
+                        6: "zur: Kontraktion aus 'zu der', gefordert von 'einen Beitrag leisten zu' + Dativ.",
+                        7: "werden: Hilfsverb für das Passiv mit Modalverb ('darf nicht vernachlässigt werden').",
+                        8: "Folgen: Substantiv im Akkusativ Plural, passend zu 'gesundheitliche Folgen riskieren'.",
+                        9: "übernehmen: Feste Nomen-Verb-Verbindung: 'die Verantwortung für etwas übernehmen'."
+                    }
+                },
+                {
+                    topic: "Umwelt: Nachhaltigkeit und Klimaschutz",
+                    text: "Der Klimawandel stellt die Menschheit vor eine der größten Herausforderungen ihrer Geschichte. Die globalen Temperaturen steigen kontinuierlich, [0] gravierende Auswirkungen auf Ökosysteme weltweit hat. Um den Ausstoß von Treibhausgasen zu minimieren, müssen alle Sektoren transformiert [1]. Besonders der Verkehrssektor bietet ein enormes Einsparpotenzial. Der Umstieg auf Elektromobilität ist ein wichtiger Schritt, reicht allein jedoch nicht [2]. Gleichzeitig muss der öffentliche Nahverkehr massiv ausgebaut werden, damit er eine echte Alternative zum eigenen Auto [3]. Neben technischen Innovationen ist auch ein Wandel unseres Konsumverhaltens unumgänglich. Der Trend geht erfreulicherweise immer mehr [4] Nachhaltigkeit und Ressourcenschonung. Verbraucher achten beim Kauf vermehrt darauf, woher Produkte stammen und [5] Bedingungen sie produziert wurden. Plastikmüll stellt ein weiteres massives Problem dar, [6] dringend gelöst werden muss. Tonnen von Kunststoff landen jährlich in den Weltmeeren und zerstören die Meeresumwelt. Viele Städte haben bereits Verbote für Einwegplastik [7]. Jeder Einzelne kann durch kleine Verhaltensänderungen im Alltag, wie den Verzicht auf Plastiktüten, einen Unterschied [8]. Es bleibt zu hoffen, dass die internationalen Bemühungen ausreichen, um die Erderwärmung rechtzeitig zu [9].",
+                    options: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O"],
+                    mapping: {
+                        0: "E", 1: "B", 2: "G", 3: "J", 4: "A", 5: "L", 6: "D", 7: "N", 8: "H", 9: "F"
+                    },
+                    words: {
+                        "A": "zu", "B": "werden", "C": "sein", "D": "das",
+                        "E": "was", "F": "begrenzen", "G": "aus", "H": "machen",
+                        "I": "tun", "J": "wird", "K": "unter", "L": "unter welchen",
+                        "M": "nach", "N": "erlassen", "O": "wobei"
+                    },
+                    explanations: {
+                        0: "was: Weiterführender Relativsatz, bezieht sich auf den gesamten vorherigen Teilsatz.",
+                        1: "werden: Passivform im Infinitiv nach dem Modalverb 'müssen'.",
+                        2: "aus: Feste Wendung: 'ausreichen' oder hier modifiziert zu 'reicht nicht aus'.",
+                        3: "wird: Verbform im Nebensatz nach 'damit' (3. Person Singular Präsens).",
+                        4: "zu: Richtungspräposition, fest verbunden mit 'der Trend geht zu' + Dativ.",
+                        5: "unter welchen: Interrogativer Einleitungssatz mit Präposition ('unter welchen Bedingungen').",
+                        6: "das: Relativpronomen im Neutrum Akkusativ, bezieht sich auf 'das Problem'.",
+                        7: "erlassen: Partizip II von erlassen im Zustandspassiv oder Perfekt ('Verbote erlassen').",
+                        8: "machen: Feste Nomen-Verb-Verbindung: 'einen Unterschied machen'.",
+                        9: "begrenzen: Infinitiv am Ende des finalen Infinitivsatzes mit 'zu'."
+                    }
+                },
+                {
+                    topic: "Weiterbildung: Lebenslanges Lernen",
+                    text: "In einer sich rasch verändernden Wissensgesellschaft ist das Konzept des lebenslangen Lernens von zentraler Bedeutung. Mit dem Verlassen der Schule oder Hochschule ist der Bildungsprozess längst nicht mehr [0]. Technologische Neuerungen und veränderte Marktanforderungen machen es notwendig, erworbenes Wissen kontinuierlich zu [1]. Viele Arbeitnehmer nehmen daher regelmäßig an berufsbezogenen Seminaren und Workshops [2]. Diese Maßnahmen dienen nicht nur dem Erhalt der Beschäftigungsfähigkeit, sondern eröffnen auch neue Karrierechancen. Arbeitgeber unterstützen diese Bereitschaft oft, [3] sie Bildungsurlaub gewähren oder die Kosten tragen. Allerdings scheitert die Umsetzung im Alltag häufig [4] mangelnder Zeit oder hoher Belastung am Arbeitsplatz. Es erfordert ein hohes Maß an Selbstorganisation, Beruf und Weiterbildung miteinander zu [5]. Digitale Lernplattformen bieten hier eine flexible Lösung, da sie zeit- und ortsunabhängiges Lernen [6]. So kann jeder in seinem eigenen Tempo lernen. Trotz der klaren Vorteile zögern manche Beschäftigte, sich neuen Lerninhalten zu [7]. Oft blockiert die Angst vor dem Scheitern den inneren Antrieb. Umso wichtiger ist eine positive Lernkultur in den Betrieben, die Fehler zulässt. Zusammenfassend lässt sich festhalten: Investitionen in die eigene Bildung [8] sich langfristig immer aus. Wissen ist die wertvollste Ressource, [9] wir in der modernen Wirtschaft verfügen.",
+                    options: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O"],
+                    mapping: {
+                        0: "C", 1: "H", 2: "E", 3: "F", 4: "B", 5: "M", 6: "I", 7: "A", 8: "K", 9: "D"
+                    },
+                    words: {
+                        "A": "widmen", "B": "an", "C": "abgeschlossen", "D": "über die",
+                        "E": "teil", "F": "indem", "G": "weil", "H": "aktualisieren",
+                        "I": "ermöglichen", "J": "erlauben", "K": "zahlen", "L": "bringen",
+                        "M": "vereinbaren", "N": "mit", "O": "für"
+                    },
+                    explanations: {
+                        0: "abgeschlossen: Prädikatives Adjektiv/Partizip zur Beschreibung des Zustands ('nicht mehr abgeschlossen').",
+                        1: "aktualisieren: Infinitiv im zu-Satz passend zu 'Wissen aktualisieren'.",
+                        2: "teil: Trennbarer Verbzusatz von 'teilnehmen an' (nehmen... teil).",
+                        3: "indem: Modale Konjunktion, die das Mittel zum Zweck beschreibt.",
+                        4: "an: Präposition gefordert von 'scheitern an' + Dativ.",
+                        5: "vereinbaren: Passender Infinitiv für 'Beruf und Weiterbildung miteinander vereinbaren'.",
+                        6: "ermöglichen: Transitiver Vollstamm im Plural passend zu 'Lernplattformen... Lernen ermöglichen'.",
+                        7: "widmen: Infinitiv gefordert von der reflexiven Konstruktion 'sich einer Sache (Dat) widmen'.",
+                        8: "zahlen: Feste Verbverbindung: 'sich auszahlen' (zahlen sich aus).",
+                        9: "über die: Relativpronomen mit Präposition gefordert durch 'verfügen über' + Akkusativ."
+                    }
+                }
+            ],
+            teil2: [
+                {
+                    topic: "Bewerbung auf eine Ausschreibung als Projektmanager",
+                    text: "Sehr geehrte Damen und Herren, mit großem Interesse habe ich Ihre Stellenausschreibung auf Ihrer Webseite gelesen. Da mein Profil optimal zu den von Ihnen [0] Anforderungen passt, bewerbe ich mich hiermit um diese Position. In meiner bisherigen Tätigkeit als stellvertretender Projektleiter konnte ich umfassende Erfahrungen im Management komplexer IT-Projekte [1]. Zu meinen Hauptaufgaben gehörte die Koordinierung internationaler Teams [2] die Budgetüberwachung. Diese Aufgaben verlangten nicht nur ein hohes Maß an Organisationsgeschick, [3] auch Durchsetzungsvermögen. Ich bin es gewohnt, auch in stressigen Phasen strukturiert und zielorientiert zu arbeiten. Ein Wechsel in Ihr Unternehmen reizt mich besonders, [4] Sie einen exzellenten Ruf als Innovationsführer genießen. Gern möchte ich meine Kompetenzen gewinnbringend in Ihr Team [5]. Über eine Einladung zu einem persönlichen Gespräch, [6] ich Ihnen meine Vorstellungen näher erläutern kann, würde ich mich sehr [7]. Für eventuelle Rückfragen stehe ich Ihnen selbstverständlich jederzeit zur [8]. Meine Zeugnisse und den Lebenslauf finden Sie im [9].\n\nMit freundlichen Grüßen,\nSabine Müller",
+                    mapping: {
+                        0: "F", 1: "I", 2: "B", 3: "M", 4: "K", 5: "E", 6: "A", 7: "D", 8: "H", 9: "G"
+                    },
+                    words: {
+                        "A": "bei dem", "B": "sowie", "C": "sammeln", "D": "freuen",
+                        "E": "einbringen", "F": "genannten", "G": "Anhang", "H": "Verfügung",
+                        "I": "sammeln", "J": "trotzdem", "K": "weil", "L": "darüber", "M": "sondern"
+                    },
+                    explanations: {
+                        0: "genannten: Partizipialattribut im Akkusativ Plural vor dem Substantiv.",
+                        1: "sammeln: Infinitiv, feste Verbindung mit 'Erfahrungen sammeln'.",
+                        2: "sowie: Kopulative Konjunktion im Sinne von 'und' zur Aufzählung.",
+                        3: "sondern: Fester Bestandteil des Doppelkonnektors 'nicht nur... sondern auch'.",
+                        4: "weil: Kausalkonjunktion, leitet den Begründungsnebensatz ein.",
+                        5: "einbringen: Passendes Verb für 'Kompetenzen gewinnbringend einbringen'.",
+                        6: "bei dem: Relativpronomen im Dativ nach der Präposition bei, bezieht sich auf das Gespräch.",
+                        7: "freuen: Infinitiv am Satzende im Konjunktiv II Gefüge ('würde ich mich freuen').",
+                        8: "Verfügung: Fester Funktionsverbgefüge-Bestandteil: 'zur Verfügung stehen'.",
+                        9: "Anhang: Substantiv im Dativ nach 'im' (in dem Anhang)."
+                    }
+                },
+                {
+                    topic: "Kundenservice: Reklamation wegen Lieferverzug",
+                    text: "Sehr geehrte Damen und Herren, ich wende mich heute bezüglich meiner Bestellung vom 12. Mai an Sie. Leider musste ich feststellen, dass die Ware bis heute nicht [0] mir eingetroffen ist. Laut Ihrer Bestätigung sollte die Lieferung innerhalb von drei Werktagen [1]. Da es sich bei den bestellten Artikeln um dringend benötigtes Büromaterial handelt, ist dieser Verzug für uns äußerst [2]. Mehrere Versuche, Ihren telefonischen Kundenservice zu erreichen, blieben leider [3] Erfolg. Aus diesem Grund fordere ich Sie hiermit auf, mir die Ware [4] bis zum kommenden Freitag zuzustellen. Sollte diese Frist fruchtlos [5], sehe ich mich gezwungen, vom Kaufvertrag zurückzutreten und den bereits gezahlten Betrag [6] zurückzufordern. Ich erwarte eine umgehende schriftliche Bestätigung dieses Schreibens [7] der Angabe des genauen Liefertermins. Ich hoffe, dass sich diese Angelegenheit schnellstmöglich kundenfreundlich [8] lässt und verbleibe [9] freundlichen Grüßen.",
+                    mapping: {
+                        0: "C", 1: "F", 2: "A", 3: "L", 4: "I", 5: "H", 6: "B", 7: "E", 8: "G", 9: "M"
+                    },
+                    words: {
+                        "A": "ärgerlich", "B": "vollständig", "C": "bei", "D": "an",
+                        "E": "unter", "F": "erfolgen", "G": "regeln", "H": "verstreichen",
+                        "I": "spätestens", "J": "ohne", "K": "damit", "L": "ohne", "M": "mit"
+                    },
+                    explanations: {
+                        0: "bei: Lokale Präposition, die einen Verbleib oder das Eintreffen ausdrückt ('bei mir').",
+                        1: "erfolgen: Passender Infinitiv im Sinne von 'stattfinden' oder 'ausgeführt werden'.",
+                        2: "ärgerlich: Prädikatives Adjektiv, das die negative Situation bewertet.",
+                        3: "ohne: Präposition ohne Artikel vor Nomen ('ohne Erfolg bleiben').",
+                        4: "spätestens: Temporaladverb zur unmissverständlichen Festlegung einer Deadline.",
+                        5: "verstreichen: Rechtstypischer Infinitiv im Konditionalsatz ('eine Frist verstreicht').",
+                        6: "vollständig: Adverbial gebrauchtes Adjektiv zur Modifikation von 'zurückfordern'.",
+                        7: "unter: Präposition mit Dativ zur Angabe von Modalitäten/Bedingungen ('unter Angabe').",
+                        8: "regeln: Infinitiv im Passiversatz mit 'lassen' ('lässt sich regeln').",
+                        9: "mit: Standardpräposition für die Grußformel im Brief ('Mit freundlichen Grüßen')."
+                    }
+                },
+                {
+                    topic: "Unternehmenskommunikation: Interne Ankündigung",
+                    text: "Liebe Kolleginnen und Kollegen, wie Sie sicherlich bereits wissen, steht im kommenden Monat die Migration unserer internen Datenbanken [0]. Diese Maßnahme ist notwendig, um die Datensicherheit langfristig zu [1] und Systemausfälle zu minimieren. Die Umstellung findet voraussichtlich am Wochenende des 15. Juni statt. Während dieses Zeitraums wird der Zugriff auf alle Server temporär [2] sein. Wir bitten Sie daher, wichtige Dokumente vorab lokal auf Ihren Geräten zu [3]. Die IT-Abteilung hat eine detaillierte Anleitung erstellt, [4] alle Schritte genau beschrieben sind. Diese finden Sie im Intranet. Sollten trotz der sorgfältigen Planung Probleme [5], wenden Sie sich bitte direkt an den eingerichteten Helpdesk. Wir sind zuversichtlich, dass durch diese Modernisierung unsere täglichen Arbeitsabläufe [6] optimiert werden. Wir danken Ihnen im Voraus für Ihr [7] und Ihre Kooperation bei diesem wichtigen Projekt. Für Fragen stehen wir Ihnen in der kommenden Teams-Sitzung gern Rede und [8].\n\nHerzliche [9],\nDie Geschäftsführung",
+                    mapping: {
+                        0: "D", 1: "A", 2: "I", 3: "F", 4: "G", 5: "E", 6: "B", 7: "L", 8: "H", 9: "C"
+                    },
+                    words: {
+                        "A": "gewährleisten", "B": "deutlich", "C": "Grüße", "D": "an",
+                        "E": "auftreten", "F": "speichern", "G": "in der", "H": "Antwort",
+                        "I": "gesperrt", "J": "vor", "K": "nach", "L": "Verständnis", "M": "Liebe"
+                    },
+                    explanations: {
+                        0: "an: Fester Bestandteil des Gefüges 'etwas steht an' im Sinne von 'wird bald stattfinden'.",
+                        1: "gewährleisten: Zielgerichteter Infinitiv im Finalsatz ('Sicherheit gewährleisten').",
+                        2: "gesperrt: Zustandspassiv-Form / Adjektiv passend zur Systemsperre.",
+                        3: "speichern: Infinitiv am Ende der zu-Konstruktion ('zu speichern').",
+                        4: "in der: Relativpronomen im Dativ Feminin nach der Präposition 'in' (die Anleitung).",
+                        5: "auftreten: Intransitives Verb für das Aufkommen von unvorhergesehenen Fehlern.",
+                        6: "deutlich: Graduierendes Adverb zur Verstärkung des Verbs 'optimieren'.",
+                        7: "Verständnis: Substantiv im Akkusativ als Objekt für den Dank ('Dank für Ihr Verständnis').",
+                        8: "Antwort: Feste Nomen-Verb-Phrase: 'jemandem Rede und Antwort stehen'.",
+                        9: "Grüße: Standardmäßiger Abschlussbestandteil formellerer interner Mitteilungen."
+                    }
+                },
+                {
+                    topic: "Offizielle Mitteilung: Einladung zur Eigentümerversammlung",
+                    text: "Sehr geehrte Miteigentümer, hiermit laden wir Sie satzungsgemäß zur diesjährigen ordentlichen Eigentümerversammlung [0] ein. Die Versammlung findet am 24. Oktober um 19:00 Uhr im großen Saal des Bürgerhauses statt. Ein zentraler Tagesordnungspunkt wird die Beratung [1] die geplante energetische Sanierung der Fassade sein. Hierzu liegt Ihnen bereits der Kostenvoranschlag der Firma Bau-GmbH [2]. Da für die Beschlussfassung eine einfache Mehrheit der anwesenden Stimmen [3] ist, bitten wir um Ihr zahlreiches Erscheinen. Falls Sie persönlich nicht teilnehmen können, haben Sie die Möglichkeit, sich durch einen Bevollmächtigten vertreten zu [4]. Bitte nutzen Sie dafür das beigefügte Formular und übergeben Sie dieses [5] Unterzeichnung Ihrem Vertreter. Anträge auf Ergänzung der Tagesordnung müssen bis spätestens eine Woche vor dem Termin schriftlich bei der Hausverwaltung [6] sein. Später eingehende Anträge können leider keine [7] mehr finden. Wir weisen darauf hin, dass die Beschlüsse für alle Eigentümer bindend sind. Wir freuen uns auf eine konstruktive [8].\n\nMit freundlichen Grüßen,\nHausverwaltung [9]",
+                    mapping: {
+                        0: "D", 1: "A", 2: "H", 3: "L", 4: "I", 5: "G", 6: "F", 7: "E", 8: "B", 9: "M"
+                    },
+                    words: {
+                        "A": "über", "B": "Diskussion", "C": "zu", "D": "rechtzeitig",
+                        "E": "Berücksichtigung", "F": "eingegangen", "G": "nach", "H": "bei",
+                        "I": "lassen", "J": "werden", "K": "für", "L": "erforderlich", "M": "Weber"
+                    },
+                    explanations: {
+                        0: "rechtzeitig: Adverb, modifiziert die fristgerechte Einladung passend zum Kontext.",
+                        1: "über: Präposition gefordert vom Nomen 'die Beratung über ein Thema'.",
+                        2: "bei: Lokale Präposition im Kontext von 'vorliegen bei/vor' ('liegt Ihnen vor').",
+                        3: "erforderlich: Prädikatives Adjektiv im Sinne von 'notwendig'.",
+                        4: "lassen: Passiv-Ersatzform ('sich vertreten lassen') im Infinitiv.",
+                        5: "nach: Temporale Präposition mit Dativ zur Angabe der Reihenfolge.",
+                        6: "eingegangen: Partizip II im Zustandspassiv/Perfektgefüge ('eingegangen sein').",
+                        7: "Berücksichtigung: Fester Nomen-Verb-Ausdruck: 'keine Berücksichtigung finden'.",
+                        8: "Diskussion: Substantiv im Akkusativ nach der Präposition 'auf'.",
+                        9: "Weber: Eigenname als logischer Bestandteil des offiziellen Firmennamens am Schluss."
+                    }
+                },
+                {
+                    topic: "Veranstaltungen: Bestätigung einer Raumreservierung",
+                    text: "Sehr geehrte Frau Dr. Kaufmann, wir freuen uns, Ihnen die erfolgreiche Reservierung unserer Tagungsräume für Ihre Konferenz [0] zu können. Wie besprochen, stehen Ihnen die Räumlichkeiten 'Alps' und 'Rhine' vom 4. bis zum 6. September zur [1]. Die benötigte technische Ausstattung, bestehend [2] Beamer, Soundanlage und Mikrofonen, wird von unserem Serviceteam vorab installiert. Das gewünschte Catering-Paket 'Business Premium' wird jeweils zur Kaffeepause am Vormittag und Nachmittag [3]. Bitte teilen Sie uns bis spätestens zwei Wochen vor Veranstaltungsbeginn die exakte [4] der Teilnehmer mit, damit wir die Bestuhlung optimal anpassen können. Sollten sich Änderungen bezüglich des Zeitplans [5], bitten wir Sie, uns umgehend zu benachrichtigen. Eine Stornierung der Buchung ist bis zu 30 Tage vor dem Event [6] von Gebühren möglich. Bei einem späteren Rücktritt müssen wir leider eine Pauschale in [7] von 80 Prozent des Gesamtpreises berechnen. Wir danken Ihnen für Ihr Vertrauen und werden alles daransetzen, [8] Ihre Veranstaltung ein voller Erfolg wird. Für weitere Fragen stehen wir Ihnen selbstverständlich jederzeit gern zur [9].",
+                    mapping: {
+                        0: "D", 1: "H", 2: "A", 3: "F", 4: "L", 5: "E", 6: "J", 7: "G", 8: "K", 9: "I"
+                    },
+                    words: {
+                        "A": "aus", "B": "von", "C": "mit", "D": "bestätigen",
+                        "E": "ergeben", "F": "bereitgestellt", "G": "Höhe", "H": "Verfügung",
+                        "I": "Seite", "J": "frei", "K": "dass", "L": "Anzahl", "M": "Menge"
+                    },
+                    explanations: {
+                        0: "bestätigen: Passender Infinitiv am Ende des erweiterten Infinitivsatzes mit 'zu'.",
+                        1: "Verfügung: Feste funktionale Konstruktion: 'zur Verfügung stehen'.",
+                        2: "aus: Präposition gefordert durch das Partizipialgefüge 'bestehend aus' + Dativ.",
+                        3: "bereitgestellt: Partizip II, Teil des Passivs im Nebensatz ('bereitgestellt wird').",
+                        4: "Anzahl: Spezifisches Substantiv für zählbare Personen (die Anzahl der Teilnehmer).",
+                        5: "ergeben: Passendes Verb für das unvorhergesehene Aufkommen von Änderungen.",
+                        6: "frei: Feste adverbiale Fügung: 'frei von Gebühren' (kostenlos).",
+                        7: "Höhe: Fester kaufmännischer Ausdruck: 'in Höhe von' + Betrag.",
+                        8: "dass: Konjunktion zur Einleitung des Objektsatzes nach 'alles daransetzen, dass...'.",
+                        9: "Seite: Feste Höflichkeitswendung im Kundenservice: 'jemandem zur Seite stehen'."
+                    }
+                }
+            ]
+        };
+
+        // App State Management
+        let currentSection = 1; 
+        let currentExerciseIndex = 0; 
+        let userSelections = {}; 
+        let activeGapIndex = null;
+        let timerInterval = null;
+        let timeLeft = 900; 
+        let isTimerRunning = false;
+
+        // Cumulative Statistics tracked in localStorage
+        let stats = JSON.parse(localStorage.getItem('telc_stats')) || {
+            processed: [],
+            scores: []
+        };
+
+        // Web Audio API Synthesizer for instant client-side feedback without assets
+        function playSound(type) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'correct') {
+                    osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+                    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1); // A5
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.25);
+                } else if (type === 'wrong') {
+                    osc.frequency.setValueAtTime(220, ctx.currentTime); // A3
+                    osc.frequency.setValueAtTime(165, ctx.currentTime + 0.15); // E3
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.35);
+                }
+            } catch (e) {
+                // AudioContext blocked or unsupported
+            }
+        }
+
+        // Section Switcher
+        function switchSection(secNum) {
+            currentSection = secNum;
+            currentExerciseIndex = 0;
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs[0].classList.toggle('active', secNum === 1);
+            tabs[1].classList.toggle('active', secNum === 2);
+            resetCurrentExerciseState();
+            loadExercise();
+        }
+
+        function getActiveData() {
+            return currentSection === 1 ? database.teil1[currentExerciseIndex] : database.teil2[currentExerciseIndex];
+        }
+
+        function loadExercise() {
+            const data = getActiveData();
+            userSelections = {};
+            activeGapIndex = null;
+            
+            // Render Titles & Information Tags
+            document.getElementById('exercise-title').innerText = `Teil ${currentSection} - Übung ${currentExerciseIndex + 1}/5`;
+            document.getElementById('exercise-topic').innerText = `Thema: ${data.topic}`;
+            
+            // Adjust Headline Explanations for Section Layout differences
+            if(currentSection === 2) {
+                document.getElementById('pool-headline').innerText = "Verfügbare Wort-Bausteine:";
+                document.getElementById('pool-instruction').innerText = "Klicken Sie auf eine Textlücke. Wählen Sie anschließend das passende Wort aus der Liste unten.";
+            } else {
+                document.getElementById('pool-headline').innerText = "Verfügbare Bausteine (A bis O):";
+                document.getElementById('pool-instruction').innerText = "Für jede Lücke gibt es nur eine richtige Lösung. 5 Optionen bleiben übrig.";
+            }
+
+            // Hide evaluation elements
+            document.getElementById('result-banner').style.display = 'none';
+            document.getElementById('explanations-box').style.display = 'none';
+
+            // Generate Interactive Text with Gap Triggers
+            let processedText = data.text;
+            for (let i = 0; i < 10; i++) {
+                const placeholder = `\\[${i}\\]`;
+                const gapHtml = `<span class="gap-trigger" id="gap-${i}" onclick="setActiveGap(${i})"><span class="gap-num">${i}</span>...</span>`;
+                processedText = processedText.replace(new RegExp(placeholder, 'g'), gapHtml);
+            }
+            document.getElementById('text-workspace').innerHTML = processedText;
+
+            // Generate Pool Options
+            renderOptionsPool();
+            resetTimer();
+            updateNavigationButtons();
+            updateStatisticsDisplay();
+        }
+
+        function renderOptionsPool() {
+            const data = getActiveData();
+            const poolContainer = document.getElementById('options-workspace');
+            poolContainer.innerHTML = '';
+
+            // Sorted array of option keys (A-O or dynamic)
+            const keys = Object.keys(data.words).sort();
+            
+            keys.forEach(key => {
+                const word = data.words[key];
+                const card = document.createElement('div');
+                card.className = 'option-card';
+                card.id = `option-${key}`;
+                card.innerText = currentSection === 1 ? `${key}: ${word}` : word;
+                
+                // Track if option is already assigned to a gap
+                const isAssigned = Object.values(userSelections).includes(key);
+                if (isAssigned) {
+                    card.classList.add('assigned');
+                } else {
+                    card.onclick = () => selectOptionForActiveGap(key);
+                }
+                
+                poolContainer.appendChild(card);
+            });
+        }
+
+        function setActiveGap(index) {
+            // Remove active highlight from prior gap selection
+            if (activeGapIndex !== null) {
+                const prevGap = document.getElementById(`gap-${activeGapIndex}`);
+                if(prevGap) prevGap.classList.remove('active-highlight');
+            }
+
+            activeGapIndex = index;
+            const currentGap = document.getElementById(`gap-${index}`);
+            if(currentGap) currentGap.classList.add('active-highlight');
+        }
+
+        function selectOptionForActiveGap(key) {
+            if (activeGapIndex === null) {
+                alert("Bitte klicken Sie zuerst auf eine Lücke im Text (z.B. [0]), um sie auszuwählen!");
+                return;
+            }
+
+            // Clear option if it was previously assigned to a different gap
+            for (let gapId in userSelections) {
+                if (userSelections[gapId] === key) {
+                    delete userSelections[gapId];
+                    const gapEl = document.getElementById(`gap-${gapId}`);
+                    gapEl.innerHTML = `<span class="gap-num">${gapId}</span>...`;
+                    gapEl.classList.remove('selected');
+                }
+            }
+
+            // Target assign
+            userSelections[activeGapIndex] = key;
+            const targetGap = document.getElementById(`gap-${activeGapIndex}`);
+            const displayWord = getActiveData().words[key];
+            
+            targetGap.innerHTML = `<span class="gap-num">${activeGapIndex}</span> ${displayWord}`;
+            targetGap.classList.add('selected');
+            targetGap.classList.remove('active-highlight');
+
+            // Refresh option cards status styles
+            renderOptionsPool();
+            
+            // Automatically advance to next logical empty gap
+            let nextGap = null;
+            for(let i = 0; i < 10; i++) {
+                if(!userSelections[i]) {
+                    nextGap = i;
+                    break;
+                }
+            }
+            if(nextGap !== null) {
+                setActiveGap(nextGap);
+            } else {
+                activeGapIndex = null;
+            }
+        }
+
+        function checkAnswers() {
+            const data = getActiveData();
+            let score = 0;
+            let explanationHtml = '';
+
+            // Force evaluate all 10 gaps
+            for (let i = 0; i < 10; i++) {
+                const userAns = userSelections[i];
+                const correctAns = data.mapping[i];
+                const gapElement = document.getElementById(`gap-${i}`);
+                
+                const correctWordDisplay = data.words[correctAns];
+
+                if (userAns === correctAns) {
+                    score++;
+                    if(gapElement) {
+                        gapElement.classList.remove('incorrect');
+                        gapElement.classList.add('correct');
+                    }
+                    explanationHtml += `<div class="exp-item"><strong>Lücke ${i}: Richtig!</strong> Erläuterung: ${data.explanations[i]}</div>`;
+                } else {
+                    if(gapElement) {
+                        gapElement.classList.remove('correct');
+                        gapElement.classList.add('incorrect');
+                    }
+                    explanationHtml += `<div class="exp-item wrong-item"><strong>Lücke ${i}: Falsch.</strong> Ihre Wahl: ${userAns ? data.words[userAns] : 'Keine'} | <strong>Richtige Antwort: "${correctWordDisplay}"</strong><br><small>Begründung: ${data.explanations[i]}</small></div>`;
+                }
+            }
+
+            // Play Synth Notification Sound base on threshold performance
+            if (score >= 7) {
+                playSound('correct');
+            } else {
+                playSound('wrong');
+            }
+
+            // Display Results Display Banner
+            const banner = document.getElementById('result-banner');
+            banner.style.display = 'block';
+            banner.innerText = `Ergebnis: Sie haben ${score} von 10 Punkten erreicht.`;
+            if (score >= 9) {
+                banner.style.backgroundColor = '#d1fae5';
+                banner.style.color = '#065f46';
+            } else if (score >= 6) {
+                banner.style.backgroundColor = '#fef3c7';
+                banner.style.color = '#92400e';
+            } else {
+                banner.style.backgroundColor = '#fee2e2';
+                banner.style.color = '#991b1b';
+            }
+
+            // Reveal Explanations Box
+            document.getElementById('explanations-list').innerHTML = explanationHtml;
+            document.getElementById('explanations-box').style.display = 'block';
+
+            // Store Statistics
+            saveProgress(score);
+            stopTimer();
+        }
+
+        function saveProgress(score) {
+            const currentKey = `S${currentSection}E${currentExerciseIndex}`;
+            if (!stats.processed.includes(currentKey)) {
+                stats.processed.push(currentKey);
+                stats.scores.push(score);
+            } else {
+                // Update score if repeated
+                const idx = stats.processed.indexOf(currentKey);
+                stats.scores[idx] = score;
+            }
+            localStorage.setItem('telc_stats', JSON.stringify(stats));
+            updateStatisticsDisplay();
+        }
+
+        function updateStatisticsDisplay() {
+            const totalExc = stats.processed.length;
+            document.getElementById('stat-processed').innerText = `${totalExc}/10`;
+            
+            if (totalExc > 0) {
+                const totalPoints = stats.scores.reduce((a, b) => a + b, 0);
+                const percentage = Math.round((totalPoints / (totalExc * 10)) * 100);
+                document.getElementById('stat-score').innerText = `${percentage}%`;
+                
+                let level = "Mehr Übung nötig";
+                if (percentage >= 90) level = "Sehr gut 🎓";
+                else if (percentage >= 75) level = "Gut 👍";
+                else if (percentage >= 60) level = "Befriedigend 📈";
+                
+                document.getElementById('stat-grade').innerText = level;
+
+                // Gamification Badge Logic updates
+                if(percentage >= 60) document.getElementById('badge-pro').classList.add('unlocked');
+                if(percentage >= 85) document.getElementById('badge-expert').classList.add('unlocked');
+                if(stats.scores.some(s => s === 10)) document.getElementById('badge-perfect').classList.add('unlocked');
+            } else {
+                document.getElementById('stat-score').innerText = '0%';
+                document.getElementById('stat-grade').innerText = '-';
+            }
+        }
+
+        function changeExercise(direction) {
+            currentExerciseIndex += direction;
+            if (currentExerciseIndex < 0) currentExerciseIndex = 0;
+            if (currentExerciseIndex > 4) currentExerciseIndex = 4;
+            resetCurrentExerciseState();
+            loadExercise();
+        }
+
+        function updateNavigationButtons() {
+            document.getElementById('btn-prev').disabled = (currentExerciseIndex === 0);
+            document.getElementById('btn-next').disabled = (currentExerciseIndex === 4);
+        }
+
+        function resetCurrentExerciseState() {
+            stopTimer();
+            timeLeft = 900;
+            isTimerRunning = false;
+        }
+
+        function resetCurrentExercise() {
+            resetCurrentExerciseState();
+            loadExercise();
+        }
+
+        function resetAllData() {
+            if(confirm("Möchten Sie alle gespeicherten Ergebnisse und Statistiken unwiderruflich löschen?")) {
+                localStorage.removeItem('telc_stats');
+                stats = { processed: [], scores: [] };
+                
+                // Reset Badge CSS classes
+                document.getElementById('badge-pro').classList.remove('unlocked');
+                document.getElementById('badge-expert').classList.remove('unlocked');
+                document.getElementById('badge-fast').classList.remove('unlocked');
+                document.getElementById('badge-perfect').classList.remove('unlocked');
+                
+                resetCurrentExerciseState();
+                loadExercise();
+            }
+        }
+
+        // Timer Implementation Mechanics
+        function toggleTimer() {
+            if (isTimerRunning) {
+                stopTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            isTimerRunning = true;
+            document.getElementById('timer-display').classList.remove('disabled');
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timeLeft = 0;
+                    checkAnswers();
+                    alert("Die Zeit für diese Übung ist abgelaufen!");
+                }
+                renderTimerText();
+            }, 1000);
+        }
+
+        function stopTimer() {
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('timer-display').classList.add('disabled');
+        }
+
+        function resetTimer() {
+            stopTimer();
+            timeLeft = 900;
+            renderTimerText();
+        }
+
+        function renderTimerText() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer-text').innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Performance Unlock Trigger for Fast Learner Badge
+            if(timeLeft > 600 && !isTimerRunning && stats.scores[stats.scores.length-1] >= 8) {
+                 document.getElementById('badge-fast').classList.add('unlocked');
+            }
+        }
+
+        // Initialize Runtime Core Lifecycle
+        window.onload = () => {
+            loadExercise();
+        };
+    </script>
+</body>
+</html>
